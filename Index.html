@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>강의 및 컨설팅 온라인 신청서</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased py-10 px-4">
+
+  <div class="max-w-2xl mx-auto bg-white p-8 rounded-xl shadow-md border border-gray-100">
+    <div class="border-b pb-5 mb-6">
+      <h1 class="text-2xl font-bold text-gray-900">강의 및 컨설팅 온라인 신청서</h1>
+      <p class="text-sm text-gray-500 mt-1">아래 항목을 작성해 주시면 담당자 확인 후 연락드리겠습니다.</p>
+    </div>
+
+    <form id="applicationForm" class="space-y-5">
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-1">성명 <span class="text-red-500">*</span></label>
+        <input type="text" id="name" required placeholder="홍길동"
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-1">연락처 <span class="text-red-500">*</span></label>
+          <input type="tel" id="phone" required placeholder="010-1234-5678"
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-1">이메일 <span class="text-red-500">*</span></label>
+          <input type="email" id="email" required placeholder="example@company.com"
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-2">신청 구분 <span class="text-red-500">*</span></label>
+        <div class="flex gap-6">
+          <label class="inline-flex items-center cursor-pointer">
+            <input type="radio" name="type" value="강의신청" checked class="w-4 h-4 text-blue-600">
+            <span class="ml-2 text-gray-700">강의신청</span>
+          </label>
+          <label class="inline-flex items-center cursor-pointer">
+            <input type="radio" name="type" value="컨설팅신청" class="w-4 h-4 text-blue-600">
+            <span class="ml-2 text-gray-700">컨설팅신청</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-1">예상인원 <span class="text-red-500">*</span></label>
+          <input type="text" id="headcount" required placeholder="예: 20명 내외"
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-1">희망일정 <span class="text-red-500">*</span></label>
+          <input type="date" id="schedule" required
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-1">상세 요청사항</label>
+        <textarea id="details" rows="4" placeholder="강의 주제, 컨설팅 목적, 장소 등 세부 내용을 자유롭게 적어주세요."
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-1">첨부파일 (선택)</label>
+        <input type="file" id="attachment"
+          class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer border border-gray-300 rounded-lg p-1.5">
+        <p class="text-xs text-gray-400 mt-1">기획안, 참고자료 등 (최대 10MB 권장)</p>
+      </div>
+
+      <div class="pt-4">
+        <button type="submit" id="submitBtn"
+          class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition duration-200 shadow-sm">
+          신청서 제출하기
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    // ★ 아래 따옴표 안에 새 배포로 발급받은 구글 앱스 스크립트 웹 앱 URL(/exec)을 넣어주세요 ★
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxpxATDuwwiOLlzfHX038kl_gC_z-gjrmF2ORoNT4xFZfLnc5DGu6Vy7yX1OK5A2sK3nw/exec";
+
+    document.getElementById('applicationForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = true;
+      submitBtn.innerText = '제출 중입니다... 잠시만 기다려주세요.';
+      submitBtn.classList.replace('bg-blue-600', 'bg-gray-400');
+
+      const fileInput = document.getElementById('attachment');
+      const file = fileInput.files[0];
+
+      const formData = {
+        name: document.getElementById('name').value,
+        phone: document.getElementById('phone').value,
+        email: document.getElementById('email').value,
+        type: document.querySelector('input[name="type"]:checked').value,
+        headcount: document.getElementById('headcount').value,
+        schedule: document.getElementById('schedule').value,
+        details: document.getElementById('details').value,
+        fileData: null,
+        fileName: null,
+        mimeType: null
+      };
+
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+          formData.fileData = event.target.result.split(',')[1];
+          formData.fileName = file.name;
+          formData.mimeType = file.type;
+          sendToGoogleSheet(formData);
+        };
+        reader.readAsDataURL(file);
+      } else {
+        sendToGoogleSheet(formData);
+      }
+    });
+
+    function sendToGoogleSheet(data) {
+      fetch(GAS_WEB_APP_URL, {
+        method: 'POST',
+        // 브라우저 CORS 사전요청(Preflight) 차단을 피하기 위해 text/plain으로 전송
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8',
+        },
+        body: JSON.stringify(data)
+      })
+      .then(response => response.json())
+      .then(result => {
+        alert(result.message);
+        if (result.status === 'success') {
+          document.getElementById('applicationForm').reset();
+        }
+        resetButton();
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        alert('연결 실패: Apps Script 배포 설정에서 [새 버전] 배포 및 권한(모든 사용자)을 확인해 주세요.');
+        resetButton();
+      });
+    }
+
+    function resetButton() {
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = false;
+      submitBtn.innerText = '신청서 제출하기';
+      submitBtn.classList.replace('bg-gray-400', 'bg-blue-600');
+    }
+  </script>
+</body>
+</html>
